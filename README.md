@@ -4,14 +4,21 @@
 
 ---
 
+## 🌐 Live GitHub Repository
+
+This repository is hosted live on GitHub at:
+👉 **[https://github.com/AkashIT1106/FinPulse](https://github.com/AkashIT1106/FinPulse)**
+
+---
+
 ## 🚀 1-Click Desktop Deployment
 
-A 1-click shortcut named **`FinPulse Pro`** has been placed directly on your **Windows Desktop**!
+A 1-click shortcut named **`FinPulse Pro`** has also been placed directly on your **Windows Desktop**!
 
 - **1-Click Desktop Shortcut**: Double-click `FinPulse Pro` on your desktop to open the application instantly.
-- **Silent VBS Launcher**: `c:\Users\AKASH\OneDrive\Desktop\SciLab\FinPulse_Pro.vbs`
-- **Batch Launcher Script**: `c:\Users\AKASH\OneDrive\Desktop\SciLab\FinPulse_Pro.bat`
-- **Inno Setup Script**: `c:\Users\AKASH\OneDrive\Desktop\SciLab\FinPulse_Pro_Installer.iss` (Compile into `FinPulse_Pro_Setup.exe` to distribute on other computers).
+- **Silent VBS Launcher**: `FinPulse_Pro.vbs`
+- **Batch Launcher Script**: `FinPulse_Pro.bat`
+- **Inno Setup Script**: `FinPulse_Pro_Installer.iss` (Compile into `FinPulse_Pro_Setup.exe` to distribute on other computers).
 
 ---
 

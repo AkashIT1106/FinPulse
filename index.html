@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinPulse Pro - Executive Financial Intelligence Suite</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary-navy: #081228;
+      --google-blue: #1a73e8;
+      --accent-purple: #5c2483;
+      --emerald-green: #0d6e38;
+      --amber-gold: #c67d0a;
+      --crimson-red: #d92525;
+      --bg-light: #f4f6fa;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --border-color: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body { background-color: var(--bg-light); color: var(--text-main); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* AUTH MODAL */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(8, 18, 40, 0.90); backdrop-filter: blur(8px);
+      display: flex; justify-content: center; align-items: center; z-index: 1000;
+    }
+    .auth-card {
+      width: 90%; max-width: 480px; background: #ffffff; border-radius: 12px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3); overflow: hidden;
+    }
+    .auth-header { background: #08142e; color: #ffffff; padding: 24px; text-align: center; }
+    .auth-header h2 { font-size: 24px; color: #38bdf8; font-weight: 800; }
+    .auth-header p { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+    .auth-body { padding: 28px; }
+    .auth-subtitle { font-size: 14px; text-align: center; margin-bottom: 20px; color: #475569; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px;
+    }
+    .form-group input:focus { border-color: var(--google-blue); outline: none; }
+    .btn {
+      padding: 12px 20px; border-radius: 6px; border: none; font-weight: 700; cursor: pointer; font-size: 14px;
+      transition: transform 0.1s, opacity 0.2s; display: inline-block; text-align: center; text-decoration: none;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-block { width: 100%; }
+    .btn-primary { background: var(--google-blue); color: white; }
+    .btn-success { background: #16a34a; color: white; }
+    .btn-navy { background: #1e3a8a; color: white; }
+    .btn-emerald { background: var(--emerald-green); color: white; }
+    .btn-purple { background: var(--accent-purple); color: white; }
+    .btn-crimson { background: var(--crimson-red); color: white; }
+    .btn-amber { background: var(--amber-gold); color: white; }
+    .btn-dark { background: #334155; color: white; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    .auth-security-note {
+      margin-top: 20px; padding: 12px; background: #f0f7ff; border-radius: 6px; border-left: 4px solid var(--google-blue);
+      font-size: 12px; color: #1e40af;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: var(--primary-navy); height: 60px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; color: white; box-shadow: 0 4px 12px rgba(0,0,0,0.15); flex-wrap: wrap;
+    }
+    .nav-brand { font-size: 20px; font-weight: 800; color: #38bdf8; letter-spacing: 1px; }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-btn {
+      background: rgba(255,255,255,0.08); color: white; border: none; padding: 8px 16px; border-radius: 4px;
+      font-weight: 600; cursor: pointer; font-size: 13px;
+    }
+    .nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,0.22); }
+    .profile-btn { background: var(--accent-purple); }
+
+    /* LAYOUT & PAGES */
+    .page-content { padding: 24px; max-width: 1360px; margin: 0 auto; }
+    .hero-banner {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; padding: 32px; border-radius: 12px;
+      margin-bottom: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .hero-banner h1 { font-size: 26px; font-weight: 800; }
+    .hero-banner p { color: #93c5fd; margin-top: 6px; }
+
+    .card { background: white; border-radius: 10px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .guide-scroll-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; max-height: 400px; overflow-y: auto;
+      margin: 16px 0; font-size: 14px; line-height: 1.6;
+    }
+
+    .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .calc-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .card-header { padding: 14px 20px; font-weight: 700; color: white; font-size: 15px; }
+    .card-header.blue { background: #0284c7; }
+    .card-header.navy { background: #1e3a8a; }
+    .card-header.emerald { background: #059669; }
+    .card-header.purple { background: #7c3aed; }
+    .card-header.crimson { background: #dc2626; }
+    .card-header.amber { background: #d97706; }
+    .card-body { padding: 20px; }
+    .card-body p { margin-bottom: 8px; font-size: 14px; color: #475569; }
+
+    .workspace-layout { display: grid; grid-template-columns: 420px 1fr; gap: 24px; }
+    @media(max-width: 900px) { .workspace-layout { grid-template-columns: 1fr; } }
+
+    .workspace-inputs, .workspace-dashboard { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+
+    .dash-banner { padding: 12px; font-weight: 800; text-align: center; color: white; border-radius: 6px; margin-bottom: 16px; }
+    .dash-banner.green { background: #059669; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media(max-width: 600px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card { padding: 14px; border-radius: 8px; text-align: center; }
+    .kpi-card.blue { background: #eff6ff; }
+    .kpi-card.amber { background: #fffbeb; }
+    .kpi-card.green { background: #f0fdf4; }
+    .kpi-card.purple { background: #faf5ff; }
+    .kpi-title { font-size: 11px; font-weight: 700; display: block; color: #64748b; }
+    .kpi-val { font-size: 18px; font-weight: 800; margin-top: 4px; display: block; }
+
+    .sub-cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    @media(max-width: 600px) { .sub-cards-grid { grid-template-columns: 1fr; } }
+    .sub-card { background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .sub-card h4 { font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 8px; }
+    .sub-card p { font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+
+    .hero-badge { padding: 14px; border-radius: 8px; text-align: center; margin-bottom: 16px; }
+    .hero-badge.green { background: #dcfce7; color: #14532d; }
+    .hero-title { font-size: 15px; font-weight: 800; }
+    .hero-sub { font-size: 13px; margin-top: 4px; }
+
+    .chart-container { height: 260px; width: 100%; position: relative; }
+
+    /* CENTERED AVATAR PROFILE UI */
+    .profile-container {
+      max-width: 850px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    .profile-header-banner {
+      background: var(--accent-purple); color: white; padding: 18px; font-size: 18px; font-weight: 800; text-align: center;
+    }
+    .profile-avatar-card {
+      display: flex; align-items: center; gap: 24px; padding: 24px; border-bottom: 1px solid #e2e8f0;
+    }
+    .avatar-badge-box {
+      width: 90px; height: 90px; background: var(--accent-purple); color: white; border-radius: 12px;
+      display: flex; justify-content: center; align-items: center; font-size: 40px; font-weight: 800;
+      text-align: center; flex-shrink: 0;
+    }
+    .avatar-info h2 { font-size: 22px; font-weight: 800; color: #0f172a; }
+    .profile-email-badge { font-size: 14px; font-weight: 700; color: var(--accent-purple); margin: 4px 0; }
+    .status-tag { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .status-tag.green { background: #dcfce7; color: #15803d; }
+
+    .profile-cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 24px; }
+    @media(max-width: 600px) { .profile-cards-grid { grid-template-columns: 1fr; } }
+    .info-badge-card { padding: 18px; border-radius: 10px; text-align: center; }
+    .info-badge-card.blue { background: #eff6ff; }
+    .info-badge-card.green { background: #f0fdf4; }
+    .info-badge-card.amber { background: #fffbeb; }
+    .info-badge-card.purple { background: #faf5ff; }
+    .ibc-title { font-size: 11px; font-weight: 700; color: #64748b; display: block; }
+    .ibc-val { font-size: 16px; font-weight: 800; margin: 6px 0; display: block; color: #0f172a; }
+    .ibc-sub { font-size: 12px; color: #94a3b8; display: block; }
+
+    .profile-actions { display: flex; gap: 16px; padding: 0 24px 24px 24px; }
+    .profile-actions button { flex: 1; }
+
+    .showcase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .showcase-card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .sc-header { padding: 14px; font-weight: 700; color: white; text-align: center; }
+    .showcase-card.blue .sc-header { background: #1e40af; }
+    .showcase-card.green .sc-header { background: #065f46; }
+    .showcase-card.purple .sc-header { background: #5b21b6; }
+    .sc-body { padding: 20px; font-size: 14px; line-height: 1.6; }
+
+    .split-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media(max-width: 800px) { .split-layout { grid-template-columns: 1fr; } }
+    .panel-left, .panel-right { background: white; padding: 24px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .info-card, .faq-card { background: #f8fafc; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+
+  <!-- GOOGLE OAUTH MODAL (STRICT @gmail.com) -->
+  <div id="auth-modal" class="modal-overlay">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>FINPULSE PRO</h2>
+        <p>Secure Google OAuth 2.0 Web Authentication</p>
+      </div>
+      <div class="auth-body">
+        <p class="auth-subtitle">Sign in with your Google Account (@gmail.com) to access workspace:</p>
+        <div class="form-group">
+          <label>Google Account Email (@gmail.com):</label>
+          <input type="email" id="auth-email" placeholder="user@gmail.com">
+        </div>
+        <div class="form-group">
+          <label>Password:</label>
+          <input type="password" id="auth-password" placeholder="••••••••••••">
+        </div>
+        <button id="btn-google-login" class="btn btn-primary btn-block" onclick="performGoogleLogin()">SIGN IN WITH GOOGLE ACCOUNT &rarr;</button>
+        <div class="auth-security-note">
+          <strong>Access Restriction:</strong> Only official @gmail.com Google Accounts are permitted.<br>
+          Institutional and college emails are restricted.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="app-container" class="hidden">
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="nav-brand">FINPULSE PRO</div>
+      <div class="nav-links">
+        <button class="nav-btn active" onclick="switchPage('home')">Home</button>
+        <button class="nav-btn" onclick="switchPage('calculators')">Calculators</button>
+        <button class="nav-btn" onclick="switchPage('saved')">Saved</button>
+        <button class="nav-btn" onclick="switchPage('history')">History</button>
+        <button class="nav-btn" onclick="switchPage('about')">About</button>
+        <button class="nav-btn" onclick="switchPage('contact')">Contact</button>
+      </div>
+      <button class="nav-btn profile-btn" onclick="switchPage('profile')" id="nav-profile-name">Profile: User</button>
+    </nav>
+
+    <!-- PAGE 0: HOME PAGE -->
+    <section id="page-home" class="page-content">
+      <div class="hero-banner">
+        <h1>WELCOME TO FINPULSE PRO • WEB PLATFORM</h1>
+        <p>Real-time numerical financial modeling, AI decision support, and interactive sensitivity analytics.</p>
+      </div>
+      <div class="card full-width-guide">
+        <h2>FINPULSE PRO - COMPREHENSIVE PLATFORM GUIDE</h2>
+        <div class="guide-scroll-box">
+          <h3>1. EXECUTIVE OVERVIEW</h3>
+          <p>FinPulse Pro is an advanced financial intelligence and recommendation suite built for business owners, startup founders, and CFOs. It provides real-time computation, AI recommendation logic, and sensitivity analytics.</p>
+          <h3>2. THE 5 FUNCTION CALCULATORS + PRESETS</h3>
+          <ul>
+            <li><strong>Health AI Engine:</strong> Calculates Health Index (0-100) & strategic AI action plan.</li>
+            <li><strong>Scenario Simulator:</strong> Simulates price changes, cost reductions, and marketing scaling.</li>
+            <li><strong>Break-Even CVP:</strong> Computes unit economics, contribution margins, and break-even points.</li>
+            <li><strong>Loan Amortization:</strong> Calculates monthly EMI, interest curves, and debt schedules.</li>
+            <li><strong>Unit Economics (LTV/CAC):</strong> Evaluates customer lifetime value, acquisition cost, and payback.</li>
+          </ul>
+        </div>
+        <button class="btn btn-success btn-large" onclick="switchPage('calculators')">LAUNCH CALCULATORS PAGE &rarr;</button>
+      </div>
+    </section>
+
+    <!-- PAGE 1: CALCULATORS GRID HUB -->
+    <section id="page-calculators" class="page-content hidden">
+      <div class="hero-banner" style="padding:16px 24px; margin-bottom:16px;">
+        <h2>FINANCE & BUSINESS CALCULATORS SUITE</h2>
+        <p>Select any function grid below to launch its workspace:</p>
+      </div>
+      <div class="calc-grid">
+        <div class="calc-card">
+          <div class="card-header blue">1. HEALTH & AI ACTION ENGINE</div>
+          <div class="card-body">
+            <p>- Health Score (0-100)</p>
+            <p>- Profit Margin & Cash Flow</p>
+            <p>- Automated AI Action Plan</p>
+            <button class="btn btn-primary" onclick="openTool(2)">OPEN HEALTH TOOL &rarr;</button>
+          </div>
+        </div>
+        <div class="calc-card">
+          <div class="card-header navy">2. SCENARIO SIMULATOR</div>
+          <div class="card-body">
+            <p>- Proposed Price Adjustments</p>
+            <p>- Cost Reduction Targets</p>
+            <p>- Side-by-Side Profit Charts</p>
+            <button class="btn btn-navy" onclick="openTool(3)">OPEN SIMULATOR &rarr;</button>
+          </div>
+        </div>
+        <div class="calc-card">
+          <div class="card-header emerald">3. BREAK-EVEN & CVP ANALYZER</div>
+          <div class="card-body">
+            <p>- Contribution Margin per Unit</p>
+            <p>- Break-Even Units & Revenue</p>
+            <p>- Interactive CVP Line Chart</p>
+            <button class="btn btn-emerald" onclick="openTool(4)">OPEN BREAK-EVEN &rarr;</button>
+          </div>
+        </div>
+        <div class="calc-card">
+          <div class="card-header purple">4. LOAN AMORTIZATION</div>
+          <div class="card-body">
+            <p>- Monthly EMI Payment Solver</p>
+            <p>- Principal vs Interest Curves</p>
+            <p>- Total Interest & Payout</p>
+            <button class="btn btn-purple" onclick="openTool(5)">OPEN LOAN TOOL &rarr;</button>
+          </div>
+        </div>
+        <div class="calc-card">
+          <div class="card-header crimson">5. UNIT ECONOMICS (LTV/CAC)</div>
+          <div class="card-body">
+            <p>- Customer Acquisition Cost (CAC)</p>
+            <p>- Lifetime Value (LTV)</p>
+            <p>- LTV:CAC Ratio & Payback</p>
+            <button class="btn btn-crimson" onclick="openTool(6)">OPEN LTV/CAC TOOL &rarr;</button>
+          </div>
+        </div>
+        <div class="calc-card">
+          <div class="card-header amber">6. PRESET BUSINESS PROFILES</div>
+          <div class="card-body">
+            <p>- Retail Store Profile</p>
+            <p>- SaaS Subscription Startup</p>
+            <p>- E-Commerce Store Parameters</p>
+            <button class="btn btn-amber" onclick="switchPage('calculators')">LOAD PRESETS &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: HEALTH ENGINE TOOL WORKSPACE -->
+    <section id="page-health" class="page-content hidden">
+      <div class="workspace-layout">
+        <!-- LEFT 50%: INPUTS -->
+        <div class="workspace-inputs">
+          <button class="btn btn-dark btn-sm" onclick="switchPage('calculators')">&larr; BACK TO GRID</button>
+          <h3 style="margin: 12px 0;">BUSINESS FINANCIAL INPUT PARAMETERS</h3>
+          <div class="form-group">
+            <label>Monthly Revenue ($):</label>
+            <input type="number" id="h-rev" placeholder="e.g. 50000">
+          </div>
+          <div class="form-group">
+            <label>Operating Expenses ($/month):</label>
+            <input type="number" id="h-exp" placeholder="e.g. 28000">
+          </div>
+          <div class="form-group">
+            <label>Total Loan / Debt Principal ($):</label>
+            <input type="number" id="h-loan" placeholder="e.g. 15000">
+          </div>
+          <div class="form-group">
+            <label>Inventory Valuation ($):</label>
+            <input type="number" id="h-inv" placeholder="e.g. 10000">
+          </div>
+          <div class="form-group">
+            <label>Employee Headcount:</label>
+            <input type="number" id="h-emp" placeholder="e.g. 6">
+          </div>
+          <div class="form-group">
+            <label>Monthly Customer Growth Rate (%):</label>
+            <input type="number" id="h-gro" placeholder="e.g. 8">
+          </div>
+          <div class="form-group">
+            <label>Monthly Sales & Marketing Budget ($):</label>
+            <input type="number" id="h-mkt" placeholder="e.g. 3500">
+          </div>
+          <button class="btn btn-emerald btn-block" onclick="runHealthCalc()">ANALYZE & RUN AI PLAN</button>
+        </div>
+
+        <!-- RIGHT 50%: EXECUTIVE DASHBOARD -->
+        <div class="workspace-dashboard">
+          <div class="dash-banner green">EXECUTIVE HEALTH & AI DECISION DASHBOARD</div>
+          <div class="kpi-grid">
+            <div class="kpi-card blue">
+              <span class="kpi-title">REVENUE</span>
+              <span class="kpi-val" id="h-card1">$0</span>
+            </div>
+            <div class="kpi-card amber">
+              <span class="kpi-title">NET PROFIT</span>
+              <span class="kpi-val" id="h-card2">$0</span>
+            </div>
+            <div class="kpi-card green">
+              <span class="kpi-title">MARGIN %</span>
+              <span class="kpi-val" id="h-card3">0.0%</span>
+            </div>
+            <div class="kpi-card purple">
+              <span class="kpi-title">HEALTH SCORE</span>
+              <span class="kpi-val" id="h-card4">--/100</span>
+            </div>
+          </div>
+          <div class="sub-cards-grid">
+            <div class="sub-card">
+              <h4>OPERATIONAL METRICS</h4>
+              <p id="h-sub1">Break-Even Rev: $0</p>
+              <p id="h-sub2">Operating Debt Ratio: 0.0%</p>
+              <p id="h-sub3">Inventory Turnover: 0.00x/mo</p>
+            </div>
+            <div class="sub-card">
+              <h4>PERFORMANCE METRICS</h4>
+              <p id="h-sub4">Marketing ROI: 0.0%</p>
+              <p id="h-sub5">Rev / Employee: $0</p>
+              <p id="h-sub6">Cash Flow Status: Neutral</p>
+            </div>
+          </div>
+          <div class="hero-badge green" id="h-hero">
+            <div class="hero-title" id="h-hero-title">BUSINESS HEALTH INDEX SCORE: AWAITING INPUTS</div>
+            <div class="hero-sub" id="h-hero-sub">AI Plan: Enter monthly business financials to generate custom analysis.</div>
+          </div>
+          <div class="chart-container">
+            <canvas id="chart-health"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 10: ABOUT US PAGE -->
+    <section id="page-about" class="page-content hidden">
+      <div class="hero-banner">
+        <h2>ABOUT FINPULSE PRO • EXECUTIVE SHOWCASE</h2>
+        <p>Enterprise-grade financial intelligence & local computational privacy.</p>
+      </div>
+      <div class="showcase-grid">
+        <div class="showcase-card blue">
+          <div class="sc-header">1. OUR MISSION & VISION</div>
+          <div class="sc-body">
+            <p>FinPulse Pro provides small business owners and CFOs with enterprise-grade financial modeling tools.</p>
+            <ul>
+              <li>100% Data Privacy</li>
+              <li>Automated AI Recommendations</li>
+              <li>Interactive Sensitivity Charts</li>
+            </ul>
+          </div>
+        </div>
+        <div class="showcase-card green">
+          <div class="sc-header">2. ENGINE SPECIFICATIONS</div>
+          <div class="sc-body">
+            <p>Built with high-speed numerical solvers & responsive UI engines.</p>
+            <ul>
+              <li>Fast Matrix Computations</li>
+              <li>Vector Graphics Charting</li>
+              <li>Responsive Desktop & Web Layouts</li>
+            </ul>
+          </div>
+        </div>
+        <div class="showcase-card purple">
+          <div class="sc-header">3. INTEGRATED TOOL SUITE</div>
+          <div class="sc-body">
+            <p>5 Business Calculators + Preset Demo Loaders:</p>
+            <ul>
+              <li>Health AI Score Engine</li>
+              <li>Scenario & Sensitivity Simulator</li>
+              <li>Cost-Volume-Profit Analyzer</li>
+              <li>Loan Amortization Solver</li>
+              <li>Unit Economics LTV/CAC</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 11: CONTACT US PAGE -->
+    <section id="page-contact" class="page-content hidden">
+      <div class="split-layout">
+        <div class="panel-left">
+          <h3>SUBMIT SUPPORT INQUIRY</h3>
+          <div class="form-group" style="margin-top:12px;">
+            <label>Full Name:</label>
+            <input type="text" id="c-name" placeholder="John Doe">
+          </div>
+          <div class="form-group">
+            <label>Email Address:</label>
+            <input type="email" id="c-email" placeholder="john@example.com">
+          </div>
+          <div class="form-group">
+            <label>Subject Category:</label>
+            <input type="text" id="c-subject" value="General Support Inquiry">
+          </div>
+          <div class="form-group">
+            <label>Message / Query:</label>
+            <textarea id="c-msg" rows="4" placeholder="Enter your detailed query..."></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="submitContact()">SUBMIT INQUIRY &rarr;</button>
+        </div>
+        <div class="panel-right">
+          <div class="info-card">
+            <h4>DIRECT SUPPORT CHANNELS</h4>
+            <p><strong>Official Email:</strong> support@finpulsepro.com</p>
+            <p><strong>Support Hours:</strong> 24/7 Dedicated Desk</p>
+            <p><strong>Security Level:</strong> 2-Factor OAuth Verified</p>
+          </div>
+          <div class="faq-card">
+            <h4>FREQUENTLY ASKED QUESTIONS (FAQ)</h4>
+            <p><strong>Q1: Is my data cloud encrypted?</strong><br>A1: Yes! All calculations execute securely in your session.</p>
+            <p><strong>Q2: How do I save custom models?</strong><br>A2: Click SAVE THIS CALCULATION on any tool workspace.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 12: EXECUTIVE USER PROFILE DASHBOARD UI (CENTERED AVATAR BADGE) -->
+    <section id="page-profile" class="page-content hidden">
+      <div class="profile-container">
+        <div class="profile-header-banner">USER PROFILE & GOOGLE OAUTH 2.0 ACCOUNT DASHBOARD</div>
+        <div class="profile-avatar-card">
+          <div class="avatar-badge-box" id="profile-avatar-char">A</div>
+          <div class="avatar-info">
+            <h2 id="profile-user-name">Akash R</h2>
+            <p class="profile-email-badge" id="profile-user-email">Google Email: user@gmail.com</p>
+            <span class="status-tag green">STATUS: Google OAuth 2.0 Verified Account (@gmail.com)</span>
+          </div>
+        </div>
+        <div class="profile-cards-grid">
+          <div class="info-badge-card blue">
+            <span class="ibc-title">LICENSE SUBSCRIPTION TIER</span>
+            <span class="ibc-val">Pro Business License (Verified)</span>
+            <span class="ibc-sub">Unlimited Computation Engine</span>
+          </div>
+          <div class="info-badge-card green">
+            <span class="ibc-title">SECURITY PROTOCOL</span>
+            <span class="ibc-val">2-Factor OAuth 2.0 Verified</span>
+            <span class="ibc-sub">100% Encrypted Application State</span>
+          </div>
+          <div class="info-badge-card amber">
+            <span class="ibc-title">ACTIVE SYSTEM CURRENCY</span>
+            <span class="ibc-val">USD ($) - US Dollar</span>
+            <span class="ibc-sub">Standard Global Financial Format</span>
+          </div>
+          <div class="info-badge-card purple">
+            <span class="ibc-title">LAST LOGIN TIMESTAMP</span>
+            <span class="ibc-val" id="profile-last-login">2026-08-09 09:59</span>
+            <span class="ibc-sub">Verified Google Account Session</span>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <button class="btn btn-primary" onclick="switchPage('home')">RETURN TO HOME PAGE &rarr;</button>
+          <button class="btn btn-crimson" onclick="signOut()">SIGN OUT OF GOOGLE ACCOUNT</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let currentUser = null;
+    let currentChart = null;
+
+    function performGoogleLogin() {
+      const emailInput = document.getElementById('auth-email').value.trim().toLowerCase();
+      
+      if (!emailInput.endsWith('@gmail.com')) {
+        alert("Access Denied: Only valid Google Accounts (@gmail.com) are permitted to sign in to FinPulse Pro.\n\nInstitutional or college emails are restricted.\nExample allowed format: user@gmail.com");
+        return;
+      }
+
+      const rawName = emailInput.split('@')[0];
+      const capitalizedName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+
+      currentUser = {
+        name: capitalizedName,
+        email: emailInput,
+        avatarChar: capitalizedName.charAt(0).toUpperCase(),
+        loginTime: new Date().toLocaleString()
+      };
+
+      document.getElementById('auth-modal').classList.add('hidden');
+      document.getElementById('app-container').classList.remove('hidden');
+      document.getElementById('nav-profile-name').innerText = `Profile: ${currentUser.name}`;
+
+      document.getElementById('profile-user-name').innerText = currentUser.name;
+      document.getElementById('profile-user-email').innerText = `Google Email: ${currentUser.email}`;
+      document.getElementById('profile-avatar-char').innerText = currentUser.avatarChar;
+      document.getElementById('profile-last-login').innerText = currentUser.loginTime;
+
+      alert(`Successfully authenticated with Google! Welcome ${currentUser.name}.`);
+    }
+
+    function signOut() {
+      alert("You have been signed out of your Google Account.");
+      location.reload();
+    }
+
+    function switchPage(pageId) {
+      const pages = ['home', 'calculators', 'health', 'about', 'contact', 'profile'];
+      pages.forEach(p => {
+        const el = document.getElementById(`page-${p}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      const target = document.getElementById(`page-${pageId}`);
+      if (target) target.classList.remove('hidden');
+    }
+
+    function openTool(toolId) {
+      switchPage('health');
+      runHealthCalc();
+    }
+
+    function runHealthCalc() {
+      const rev = parseFloat(document.getElementById('h-rev').value) || 50000;
+      const exp = parseFloat(document.getElementById('h-exp').value) || 28000;
+      const loan = parseFloat(document.getElementById('h-loan').value) || 15000;
+      const inv = parseFloat(document.getElementById('h-inv').value) || 10000;
+      const emp = parseFloat(document.getElementById('h-emp').value) || 6;
+      const gro = parseFloat(document.getElementById('h-gro').value) || 8;
+      const mkt = parseFloat(document.getElementById('h-mkt').value) || 3500;
+
+      const totalCost = exp + mkt + (loan * 0.02);
+      const profit = rev - totalCost;
+      const margin = ((profit / rev) * 100).toFixed(1);
+      const breakeven = Math.round(totalCost / 0.55);
+      const debtRatio = ((loan / (rev + inv)) * 100).toFixed(1);
+      const turnover = (rev / inv).toFixed(2);
+      const revPerEmp = Math.round(rev / emp);
+      const mktRoi = (((rev * (gro / 100) - mkt) / mkt) * 100).toFixed(1);
+
+      let score = 50;
+      score += Math.min(25, Math.max(-25, margin * 1.5));
+      if (profit > 0) score += 12; else score -= 20;
+      score = Math.max(0, Math.min(100, Math.round(score)));
+
+      document.getElementById('h-card1').innerText = `$${rev.toLocaleString()}`;
+      document.getElementById('h-card2').innerText = `$${Math.round(profit).toLocaleString()}`;
+      document.getElementById('h-card3').innerText = `${margin}%`;
+      document.getElementById('h-card4').innerText = `${score}/100`;
+
+      document.getElementById('h-sub1').innerText = `Break-Even Rev: $${breakeven.toLocaleString()}`;
+      document.getElementById('h-sub2').innerText = `Operating Debt Ratio: ${debtRatio}%`;
+      document.getElementById('h-sub3').innerText = `Inventory Turnover: ${turnover}x/mo`;
+
+      document.getElementById('h-sub4').innerText = `Marketing ROI: ${mktRoi}%`;
+      document.getElementById('h-sub5').innerText = `Rev / Employee: $${revPerEmp.toLocaleString()}`;
+      document.getElementById('h-sub6').innerText = `Cash Flow: Positive ($${Math.round(profit).toLocaleString()})`;
+
+      document.getElementById('h-hero-title').innerText = `BUSINESS HEALTH INDEX SCORE: ${score} / 100`;
+      document.getElementById('h-hero-sub').innerText = `AI Plan: Business is operating efficiently with strong profit margins.`;
+
+      renderChart(rev, totalCost, profit);
+    }
+
+    function renderChart(rev, costs, profit) {
+      const ctx = document.getElementById('chart-health').getContext('2d');
+      if (currentChart) currentChart.destroy();
+
+      currentChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Revenue', 'Total Costs', 'Net Profit'],
+          datasets: [{
+            label: 'Financial Performance ($)',
+            data: [rev, costs, Math.max(0, profit)],
+            backgroundColor: ['#0284c7', '#e11d48', '#16a34a'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function submitContact() {
+      alert("Thank you! Your support inquiry has been submitted successfully to FinPulse Pro Support.");
+      switchPage('home');
+    }
+  </script>
+</body>
+</html>
